@@ -11,8 +11,8 @@ import (
 	"github.com/antonybholmes/go-sys/db"
 	"github.com/antonybholmes/go-sys/log"
 	"github.com/antonybholmes/go-sys/query"
-	"github.com/antonybholmes/go-web"
 	"github.com/antonybholmes/go-web/auth/sqlite"
+	webquery "github.com/antonybholmes/go-web/query"
 )
 
 type (
@@ -383,7 +383,7 @@ func (sdb *ScrnaDB) Genomes() ([]*db.Entity, error) {
 
 func (sdb *ScrnaDB) Assemblies(genome string) ([]*db.Entity, error) {
 
-	genome, err := web.FormatParam(genome)
+	genome, err := webquery.ValidateLowerCaseValue(genome)
 	if err != nil {
 		return nil, err
 	}
