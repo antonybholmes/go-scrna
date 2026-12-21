@@ -11,7 +11,6 @@ import (
 	"github.com/antonybholmes/go-sys/db"
 	"github.com/antonybholmes/go-sys/log"
 	"github.com/antonybholmes/go-sys/query"
-	"github.com/antonybholmes/go-web"
 	"github.com/antonybholmes/go-web/auth/sqlite"
 	webquery "github.com/antonybholmes/go-web/query"
 )
@@ -420,7 +419,7 @@ func (sdb *ScrnaDB) Assemblies(genome string) ([]*db.Entity, error) {
 
 func (sdb *ScrnaDB) Datasets(assembly string,
 	isAdmin bool,
-	permissions []web.Permission) ([]*Dataset, error) {
+	permissions []string) ([]*Dataset, error) {
 
 	namedArgs := []any{sql.Named("assembly", strings.ToLower(assembly))}
 
@@ -521,40 +520,40 @@ func (sdb *ScrnaDB) Datasets(assembly string,
 // 	return errors.New("not allowed to view dataset: " + datasetId)
 // }
 
-func (sdb *ScrnaDB) dataset(datasetId string,
-	isAdmin bool,
-	permissions []web.Permission) (*Dataset, error) {
+// func (sdb *ScrnaDB) dataset(datasetId string,
+// 	isAdmin bool,
+// 	permissions []string) (*Dataset, error) {
 
-	namedArgs := []any{sql.Named("id", datasetId)}
+// 	namedArgs := []any{sql.Named("id", datasetId)}
 
-	query, err := sqlite.MakePermissionsSql(DatasetSql, isAdmin, permissions, &namedArgs)
-	if err != nil {
-		return nil, err
-	}
+// 	query, err := sqlite.MakePermissionsSql(DatasetSql, isAdmin, permissions, &namedArgs)
+// 	if err != nil {
+// 		return nil, err
+// 	}
 
-	var dataset Dataset
+// 	var dataset Dataset
 
-	err = sdb.db.QueryRow(query, namedArgs...).Scan(
-		&dataset.Id,
-		&dataset.Name,
-		&dataset.Institution,
-		&dataset.Species,
-		&dataset.Assembly,
-		&dataset.Cells,
-		&dataset.Description)
+// 	err = sdb.db.QueryRow(query, namedArgs...).Scan(
+// 		&dataset.Id,
+// 		&dataset.Name,
+// 		&dataset.Institution,
+// 		&dataset.Species,
+// 		&dataset.Assembly,
+// 		&dataset.Cells,
+// 		&dataset.Description)
 
-	if err != nil {
-		return nil, err
-	}
+// 	if err != nil {
+// 		return nil, err
+// 	}
 
-	return &dataset, nil
-}
+// 	return &dataset, nil
+// }
 
 func (sdb *ScrnaDB) SearchGenes(datasetId string,
 	q string,
 	limit int,
 	isAdmin bool,
-	permissions []web.Permission) ([]*Gene, error) {
+	permissions []string) ([]*Gene, error) {
 
 	namedArgs := []any{sql.Named("id", datasetId),
 		//sql.Named("q", fmt.Sprintf("%%%s%%", q)),
@@ -613,7 +612,7 @@ func (sdb *ScrnaDB) SearchGenes(datasetId string,
 func (sdb *ScrnaDB) GetGenes(datasetId string,
 	geneIds []string,
 	isAdmin bool,
-	permissions []web.Permission) ([]*Gene, error) {
+	permissions []string) ([]*Gene, error) {
 
 	namedArgs := []any{sql.Named("id", datasetId)}
 
@@ -665,7 +664,7 @@ func (sdb *ScrnaDB) GetGenes(datasetId string,
 func (sdb *ScrnaDB) Gex(datasetId string,
 	geneIds []string,
 	isAdmin bool,
-	permissions []web.Permission) (*dat.GexResults, error) {
+	permissions []string) (*dat.GexResults, error) {
 
 	genes, err := sdb.GetGenes(datasetId, geneIds, isAdmin, permissions)
 
@@ -786,7 +785,7 @@ func (sdb *ScrnaDB) Gex(datasetId string,
 
 func (sdb *ScrnaDB) Metadata(datasetId string,
 	isAdmin bool,
-	permissions []web.Permission) (*DatasetMetadata, error) {
+	permissions []string) (*DatasetMetadata, error) {
 
 	namedArgs := []any{sql.Named("id", datasetId)}
 
@@ -879,7 +878,7 @@ func (sdb *ScrnaDB) Metadata(datasetId string,
 	}, nil
 }
 
-func (sdb *ScrnaDB) Genes(datasetId string, isAdmin bool, permissions []web.Permission) ([]*Gene, error) {
+func (sdb *ScrnaDB) Genes(datasetId string, isAdmin bool, permissions []string) ([]*Gene, error) {
 
 	//log.Debug().Msgf("cripes %v", filepath.Join(cache.dir, cache.dataset.Path))
 
