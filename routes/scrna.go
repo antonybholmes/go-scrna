@@ -122,7 +122,7 @@ func ScrnaAssembliesRoute(c *gin.Context) {
 // }
 
 func ScrnaDatasetsRoute(c *gin.Context) {
-	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *users.AuthUserJWTClaims) {
+	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, user *users.AuthUserJWTClaims, isAdmin bool) {
 
 		// genome := c.Query("genome")
 
@@ -151,7 +151,7 @@ func ScrnaDatasetsRoute(c *gin.Context) {
 
 // Gets expression data from a given dataset
 func ScrnaGexRoute(c *gin.Context) {
-	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *users.AuthUserJWTClaims) {
+	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, user *users.AuthUserJWTClaims, isAdmin bool) {
 
 		datasetId := c.Param("dataset")
 
@@ -200,7 +200,7 @@ func ScrnaGexRoute(c *gin.Context) {
 // }
 
 func ScrnaMetadataRoute(c *gin.Context) {
-	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *users.AuthUserJWTClaims) {
+	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, user *users.AuthUserJWTClaims, isAdmin bool) {
 
 		datasetId := c.Param("dataset")
 
@@ -242,7 +242,7 @@ func ScrnaMetadataRoute(c *gin.Context) {
 // }
 
 func ScrnaSearchGenesRoute(c *gin.Context) {
-	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *users.AuthUserJWTClaims) {
+	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, user *users.AuthUserJWTClaims, isAdmin bool) {
 
 		datasetId := c.Param("dataset")
 
