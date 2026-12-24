@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strconv"
 
-	scrnadbcache "github.com/antonybholmes/go-scrna/scrnadb"
+	"github.com/antonybholmes/go-scrna/db"
 	"github.com/antonybholmes/go-sys/log"
 	"github.com/antonybholmes/go-sys/query"
 	"github.com/antonybholmes/go-users"
@@ -53,7 +53,7 @@ func parseParamsFromPost(c *gin.Context) (*ScrnaParams, error) {
 
 func ScrnaGenomesRoute(c *gin.Context) {
 
-	types, err := scrnadbcache.Instance().Genomes()
+	types, err := db.Genomes()
 
 	if err != nil {
 		c.Error(err)
@@ -74,7 +74,7 @@ func ScrnaAssembliesRoute(c *gin.Context) {
 	// 	return
 	// }
 
-	assemblies, err := scrnadbcache.Instance().Assemblies(genome) //gexdbcache.Technologies()
+	assemblies, err := db.Assemblies(genome) //gexdbcache.Technologies()
 
 	if err != nil {
 		c.Error(err)
@@ -139,7 +139,7 @@ func ScrnaDatasetsRoute(c *gin.Context) {
 		}
 
 		// Get the datasets the user has permission to view
-		datasets, err := scrnadbcache.Instance().Datasets(assembly, isAdmin, user.Permissions)
+		datasets, err := db.Datasets(assembly, isAdmin, user.Permissions)
 		if err != nil {
 			c.Error(err)
 			return
@@ -170,7 +170,7 @@ func ScrnaGexRoute(c *gin.Context) {
 		log.Debug().Msgf("getting gex for dataset %s genes=%v", datasetId, params.Genes)
 
 		// default to rna-seq
-		ret, err := scrnadbcache.Instance().Gex(datasetId, params.Genes, isAdmin, user.Permissions)
+		ret, err := db.Gex(datasetId, params.Genes, isAdmin, user.Permissions)
 
 		if err != nil {
 			c.Error(err)
@@ -209,7 +209,7 @@ func ScrnaMetadataRoute(c *gin.Context) {
 			return
 		}
 
-		ret, err := scrnadbcache.Instance().Metadata(datasetId, isAdmin, user.Permissions)
+		ret, err := db.Metadata(datasetId, isAdmin, user.Permissions)
 
 		if err != nil {
 			c.Error(err)
@@ -270,7 +270,7 @@ func ScrnaSearchGenesRoute(c *gin.Context) {
 
 		safeQuery := query.SanitizeQuery(q)
 
-		ret, err := scrnadbcache.Instance().SearchGenes(datasetId, safeQuery, limit, isAdmin, user.Permissions)
+		ret, err := db.SearchGenes(datasetId, safeQuery, limit, isAdmin, user.Permissions)
 
 		if err != nil {
 			c.Error(err)
