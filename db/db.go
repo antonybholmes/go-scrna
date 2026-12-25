@@ -229,9 +229,7 @@ func Genomes() ([]*db.Entity, error) {
 	for rows.Next() {
 		var genome db.Entity
 
-		err := rows.Scan(&genome.ID, &genome.PublicID, &genome.Name)
-
-		if err != nil {
+		if err := rows.Scan(&genome.ID, &genome.PublicID, &genome.Name); err != nil {
 			return nil, err
 		}
 
@@ -265,9 +263,7 @@ func Assemblies(genome string) ([]*db.Entity, error) {
 	for rows.Next() {
 		var assembly db.Entity
 
-		err := rows.Scan(&assembly.ID, &assembly.PublicID, &assembly.Name)
-
-		if err != nil {
+		if err := rows.Scan(&assembly.ID, &assembly.PublicID, &assembly.Name); err != nil {
 			return nil, err
 		}
 
@@ -306,34 +302,16 @@ func Datasets(assembly string,
 	for datasetRows.Next() {
 		var dataset scrna.Dataset
 
-		err := datasetRows.Scan(
+		if err := datasetRows.Scan(
 			&dataset.Id,
 			&dataset.Name,
 			&dataset.Institution,
 			&dataset.Species,
 			&dataset.Assembly,
 			&dataset.Cells,
-			&dataset.Description)
-
-		if err != nil {
+			&dataset.Description); err != nil {
 			return nil, err
 		}
-
-		// log.Debug().Msgf("db %s", filepath.Join(sdb.dir, dataset.Url))
-
-		// db2, err := sql.Open("sqlite3", filepath.Join(sdb.dir, dataset.Url))
-
-		// if err != nil {
-		// 	return nil, err
-		// }
-
-		// defer db2.Close()
-
-		// err = db2.QueryRow(SAMPLE_COUNT_SQL, dataset.Id).Scan(&dataset.Cells)
-
-		// if err != nil {
-		// 	return nil, err
-		// }
 
 		datasets = append(datasets, &dataset)
 	}
@@ -344,74 +322,6 @@ func Datasets(assembly string,
 
 	return datasets, nil
 }
-
-// Return nil if user has permission to view dataset otherwise an error
-// describing why not
-// func (sdb *ScrnaDB) HasPermissionToViewDataset(datasetId string, permissions []string) error {
-// 	//return errors.New("not implemented")
-
-// 	if auth.HasAdminPermission(permissions) {
-// 		return nil
-// 	}
-
-// 	rows, err := sdb.db.Query(DatasetPermissionsSql, sql.Named("id", datasetId))
-
-// 	if err != nil {
-// 		log.Error().Msgf("checking dataset permissions %s", err)
-// 		return err
-// 	}
-
-// 	defer rows.Close()
-
-// 	permissionSet := sys.NewStringSet().ListUpdate(permissions)
-
-// 	var id string
-// 	var permission string
-
-// 	for rows.Next() {
-// 		err := rows.Scan(&id, &permission)
-
-// 		if err != nil {
-// 			log.Error().Msgf("scanning dataset permissions %s", err)
-// 			return err
-// 		}
-
-// 		if permissionSet.Has(permission) {
-// 			return nil
-// 		}
-// 	}
-
-// 	return errors.New("not allowed to view dataset: " + datasetId)
-// }
-
-// func (sdb *ScrnaDB) dataset(datasetId string,
-// 	isAdmin bool,
-// 	permissions []string) (*Dataset, error) {
-
-// 	namedArgs := []any{sql.Named("id", datasetId)}
-
-// 	query, err := sqlite.MakePermissionsSql(DatasetSql, isAdmin, permissions, &namedArgs)
-// 	if err != nil {
-// 		return nil, err
-// 	}
-
-// 	var dataset Dataset
-
-// 	err = sdb.db.QueryRow(query, namedArgs...).Scan(
-// 		&dataset.Id,
-// 		&dataset.Name,
-// 		&dataset.Institution,
-// 		&dataset.Species,
-// 		&dataset.Assembly,
-// 		&dataset.Cells,
-// 		&dataset.Description)
-
-// 	if err != nil {
-// 		return nil, err
-// 	}
-
-// 	return &dataset, nil
-// }
 
 func SearchGenes(datasetId string,
 	q string,
@@ -454,12 +364,10 @@ func SearchGenes(datasetId string,
 	for rows.Next() {
 		var gene scrna.Gene
 
-		err := rows.Scan(
+		if err := rows.Scan(
 			&gene.Id,
 			&gene.Ensembl,
-			&gene.GeneSymbol)
-
-		if err != nil {
+			&gene.GeneSymbol); err != nil {
 			return nil, err
 		}
 
@@ -503,17 +411,16 @@ func GetGenes(datasetId string,
 
 	for rows.Next() {
 		var gene scrna.Gene
-		err := rows.Scan(
+		if err := rows.Scan(
 			&gene.Id,
 			&gene.Ensembl,
 			&gene.GeneSymbol,
 			&gene.Url,
 			&gene.Offset,
-			&gene.Size)
-
-		if err != nil {
+			&gene.Size); err != nil {
 			return nil, err
 		}
+
 		// add as many genes as possible
 		ret = append(ret, &gene)
 	}
@@ -535,15 +442,6 @@ func Gex(datasetId string,
 	if err != nil {
 		return nil, err
 	}
-
-	//log.Debug().Msgf("found %d genes", len(genes))
-
-	//datasetUrl := filepath.Dir(dsdb.dataset.Url)
-
-	// where the gex data is located
-	//gexUrl := filepath.Join(datasetUrl, "gex")
-
-	//cellCount := cache.dataset.Cells
 
 	ret := dat.GexResults{
 		Dataset: datasetId, //dat.ResultDataset{Id: dc.dataset.Id},
@@ -572,80 +470,12 @@ func Gex(datasetId string,
 			return nil, err
 		}
 
-		// Create gzip reader
-		// gz, err := gzip.NewReader(f)
-		// if err != nil {
-		// 	return nil, err
-		// }
-		// defer gz.Close()
-
-		// // Example 1: decode into a map (for JSON object)
-		// var data []GexFileDataGene
-
-		// if err := json.NewDecoder(gz).Decode(&data); err != nil {
-		// 	return nil, err
-		// }
-
-		//gexCache[gexFile] = data
-		//gexData = data
-		//}
-
-		// find the index of our gene
-
-		// geneIndex := -1
-
-		// for i, g := range gexData {
-		// 	if g.Ensembl == gene.Ensembl {
-		// 		geneIndex = i
-		// 		break
-		// 	}
-		// }
-
-		// if geneIndex == -1 {
-		// 	return nil, fmt.Errorf("%s not found", gene.GeneSymbol)
-		// }
-
-		//gexGeneData := gexData[geneIndex]
-
-		// values := make([][]float32, 0, cellCount)
-
-		// for _, gex := range gexGeneData.Data {
-		// 	// data is sparse consisting of index, value pairs
-		// 	// which we use to fill in the array
-		// 	//i := int32(gex[0])
-		// 	//values[i] = gex[1]
-		// 	//values[i] = gex
-		// 	values = append(values, gex)
-		// }
-
-		//log.Debug().Msgf("hmm %s %f %f", gexType, sample.Value, tpm)
-
-		//datasetResults.Samples = append(datasetResults.Samples, &sample)
 		ret.Genes = append(ret.Genes, data)
 
 	}
 
 	return &ret, nil
 }
-
-// func (sdb *Datasetssdb) Metadata(publicId string) (*DatasetClusters, error) {
-
-// 	dataset, err := sdb.dataset(publicId)
-
-// 	if err != nil {
-// 		return nil, err
-// 	}
-
-// 	datasetsdb := NewDatasetsdb(dataset)
-
-// 	ret, err := datasetsdb.Metadata()
-
-// 	if err != nil {
-// 		return nil, err
-// 	}
-
-// 	return ret, nil
-// }
 
 func Metadata(datasetId string,
 	isAdmin bool,
@@ -675,16 +505,14 @@ func Metadata(datasetId string,
 		var cluster scrna.Cluster
 		var metadata scrna.ClusterMetadata
 
-		err := rows.Scan(
+		if err := rows.Scan(
 			&cluster.Id,
 			&cluster.Label,
 			&cluster.Name,
 			&cluster.CellCount,
 			&cluster.Color,
 			&metadata.Name,
-			&metadata.Value)
-
-		if err != nil {
+			&metadata.Value); err != nil {
 			return nil, err
 		}
 
@@ -700,9 +528,7 @@ func Metadata(datasetId string,
 
 	var cellCount int
 
-	err = instance.db.QueryRow(CellCountSql).Scan(&cellCount)
-
-	if err != nil {
+	if err = instance.db.QueryRow(CellCountSql).Scan(&cellCount); err != nil {
 		return nil, err
 	}
 
@@ -721,14 +547,11 @@ func Metadata(datasetId string,
 	for rows.Next() {
 		var cell scrna.SingleCell
 
-		err := rows.Scan(
-
+		if err := rows.Scan(
 			&cell.Pos.X,
 			&cell.Pos.Y,
 			&cell.Sample,
-			&cell.Cluster)
-
-		if err != nil {
+			&cell.Cluster); err != nil {
 			return nil, err
 		}
 
@@ -757,7 +580,6 @@ func Genes(datasetId string, isAdmin bool, permissions []string) ([]*scrna.Gene,
 	}
 
 	rows, err := instance.db.Query(query, namedArgs...)
-
 	if err != nil {
 		return nil, err
 	}
@@ -767,12 +589,10 @@ func Genes(datasetId string, isAdmin bool, permissions []string) ([]*scrna.Gene,
 	for rows.Next() {
 		var gene scrna.Gene
 
-		err := rows.Scan(
+		if err := rows.Scan(
 			&gene.Id,
 			&gene.Ensembl,
-			&gene.GeneSymbol)
-
-		if err != nil {
+			&gene.GeneSymbol); err != nil {
 			return nil, err
 		}
 

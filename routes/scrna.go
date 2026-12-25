@@ -84,52 +84,8 @@ func ScrnaAssembliesRoute(c *gin.Context) {
 	web.MakeDataResp(c, "", assemblies)
 }
 
-// func GexValueTypesRoute(c *gin.Context) {
-
-// 	params, err := parseParamsFromPost(c)
-
-// 	if err != nil {
-// 		c.Error(err)
-// 		return
-// 	}
-
-// 	valueTypes, err := gexdbcache.GexValueTypes(params.Platform.Id)
-
-// 	if err != nil {
-// 		c.Error(err)
-// 		return
-// 	}
-
-// 	web.MakeDataResp(c, "", valueTypes)
-// }
-
-// Check if user has permission to view dataset which
-// reduces code duplication in route handlers
-// func userHasPermissionToViewDataset(c *gin.Context, datasetId string) error {
-// 	user, err := middleware.GetJwtUser(c)
-
-// 	if err != nil {
-// 		return err
-// 	}
-
-// 	err = scrnadbcache.HasPermissionToViewDataset(datasetId, user.Permissions)
-
-// 	if err != nil {
-// 		return err
-// 	}
-
-// 	return nil
-// }
-
 func ScrnaDatasetsRoute(c *gin.Context) {
 	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, user *users.AuthUserJWTClaims, isAdmin bool) {
-
-		// genome := c.Query("genome")
-
-		// if genome == "" {
-		// 	c.Error(errors.New("missing genome"))
-		// 	return
-		// }
 
 		assembly := c.Param("assembly")
 
@@ -181,24 +137,6 @@ func ScrnaGexRoute(c *gin.Context) {
 	})
 }
 
-// func ScrnaMetadataRoute(c *gin.Context) {
-// 	publicId := c.Param("id")
-
-// 	if publicId == "" {
-// 		c.Error(fmt.Errorf("missing id"))
-// 		return
-// 	}
-
-// 	ret, err := scrnadbcache.Metadata(publicId)
-
-// 	if err != nil {
-// 		c.Error(err)
-// 		return
-// 	}
-
-// 	web.MakeDataResp(c, "", ret)
-// }
-
 func ScrnaMetadataRoute(c *gin.Context) {
 	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, user *users.AuthUserJWTClaims, isAdmin bool) {
 
@@ -219,27 +157,6 @@ func ScrnaMetadataRoute(c *gin.Context) {
 		web.MakeDataResp(c, "", ret)
 	})
 }
-
-// func ScrnaGenesRoute(c *gin.Context) {
-// 	middleware.JwtUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *auth.AuthUserJwtClaims) {
-
-// 		datasetId := c.Param("dataset")
-
-// 		if datasetId == "" {
-// 			c.Error(errors.New("missing dataset id"))
-// 			return
-// 		}
-
-// 		ret, err := scrnadbcache.Genes(datasetId, isAdmin, user.Permissions)
-
-// 		if err != nil {
-// 			c.Error(err)
-// 			return
-// 		}
-
-// 		web.MakeDataResp(c, "", ret)
-// 	})
-// }
 
 func ScrnaSearchGenesRoute(c *gin.Context) {
 	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, user *users.AuthUserJWTClaims, isAdmin bool) {
@@ -280,23 +197,3 @@ func ScrnaSearchGenesRoute(c *gin.Context) {
 		web.MakeDataResp(c, "", ret)
 	})
 }
-
-// func GexRoute(c *gin.Context) {
-// 	gexType := c.Param("type")
-
-// 	params, err := ParseParamsFromPost(c)
-
-// 	if err != nil {
-// 		return web.ErrorReq(err)
-// 	}
-
-// 	search, err := gexdbcache.GetInstance().Search(gexType, params.Datasets, params.Genes)
-
-// 	if err != nil {
-// 		return web.ErrorReq(err)
-// 	}
-
-// 	web.MakeDataResp(c, "", search)
-
-// 	//web.MakeDataResp(c, "", mutationdbcache.GetInstance().List())
-// }

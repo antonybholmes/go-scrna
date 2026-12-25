@@ -54,16 +54,16 @@ func SeekGexGeneFromDat(file string, offset int64) (*GexGene, error) {
 	//log.Debug().Msgf("Seeking to position: %s %d", file, offset)
 
 	var blockSize uint32
-	binary.Read(io.NewSectionReader(f, offset, 4), binary.LittleEndian, &blockSize)
+	if err := binary.Read(io.NewSectionReader(f, offset, 4), binary.LittleEndian, &blockSize); err != nil {
+		return nil, err
+	}
 
 	// block size includes the 4 bytes of the block size itself, so subtract that to get the size of the actual data
 	length := blockSize - 4
 
 	// Allocate buffer for whole record
 	buf := make([]byte, length)
-	_, err = io.ReadFull(io.NewSectionReader(f, offset+4, int64(length)), buf) // after total_length
-
-	if err != nil {
+	if _, err = io.ReadFull(io.NewSectionReader(f, offset+4, int64(length)), buf); err != nil { // after total_length
 		return nil, err
 	}
 
@@ -95,9 +95,7 @@ func SeekGexGeneFromDat(file string, offset int64) (*GexGene, error) {
 
 	// each entry is [cellIndex, expressionValue] so num is even and half
 	// the number of entries
-	err = decodeFloat32Pairs(buf, cur, &record)
-
-	if err != nil {
+	if err = decodeFloat32Pairs(buf, cur, &record); err != nil {
 		return nil, err
 	}
 
@@ -131,6 +129,7 @@ func extractGeneName(buf []byte, cur int, record *GexGene) (int, error) {
 	if len(buf) < cur+geneSymbolLen {
 		return cur, errors.New("not enough data for GeneSymbol string")
 	}
+
 	record.GeneSymbol = string(buf[cur : cur+geneSymbolLen])
 	cur += geneSymbolLen
 

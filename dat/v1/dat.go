@@ -21,14 +21,12 @@ func ReadGexGeneFromDat(file string, index int) (*dat.GexGene, error) {
 	// skip magic   + version + num cells = 4 + 4 + 4 = 12 bytes
 	f.Seek(12, 0) // Skip the magic byte, version, and num cells
 	var numEntries int32
-	err = binary.Read(f, binary.LittleEndian, &numEntries)
-	if err != nil {
+	if err = binary.Read(f, binary.LittleEndian, &numEntries); err != nil {
 		return nil, err
 	}
 
 	offsets := make([]int32, numEntries*2)
-	err = binary.Read(f, binary.LittleEndian, &offsets)
-	if err != nil {
+	if err = binary.Read(f, binary.LittleEndian, &offsets); err != nil {
 		return nil, err
 	}
 
@@ -63,17 +61,13 @@ func SeekGexGeneFromDat(file string, seek int64, size int32) (*dat.GexGene, erro
 func seekGexGeneFromDat(f *os.File, seek int64, size int32) (*dat.GexGene, error) {
 
 	// Read offset table (256 uint32s = 1024 bytes)
-	_, err := f.Seek(seek, 0) // Skip the magic byte
-
-	if err != nil {
+	if _, err := f.Seek(seek, 0); err != nil { // Skip the magic byte
 		return nil, err
 	}
 
 	// Read exactly 'size' bytes
 	buf := make([]byte, size)
-	_, err = io.ReadFull(f, buf)
-
-	if err != nil {
+	if _, err := io.ReadFull(f, buf); err != nil {
 		return nil, err
 	}
 
@@ -84,9 +78,7 @@ func seekGexGeneFromDat(f *os.File, seek int64, size int32) (*dat.GexGene, error
 
 	//err := dec.Decode(&record)
 
-	err = msgpack.Unmarshal(buf, &record)
-
-	if err != nil {
+	if err := msgpack.Unmarshal(buf, &record); err != nil {
 		return nil, err
 	}
 
