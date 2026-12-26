@@ -164,20 +164,5 @@ func decodeFloat32Pairs(buf []byte, offset int, record *GexGene) error {
 	binary.Read(readBuf, binary.LittleEndian, &record.Indexes)
 	binary.Read(readBuf, binary.LittleEndian, &record.Gex)
 
-	// // Combine into [][2]float32
-	// result := make([][2]float32, numPairs)
-
-	// off := 0
-	// for i := range numPairs {
-	// 	indexBits := binary.LittleEndian.Uint32(buf[off:])
-	// 	expBits := binary.LittleEndian.Uint32(buf[off+4:])
-	// 	result[i] = [2]float32{
-	// 		math.Float32frombits(indexBits),
-	// 		math.Float32frombits(expBits),
-	// 	}
-
-	// 	off += 8
-	// }
-
 	return nil
 }

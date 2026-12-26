@@ -76,8 +76,6 @@ func seekGexGeneFromDat(f *os.File, seek int64, size int32) (*dat.GexGene, error
 
 	var record dat.GexGene
 
-	//err := dec.Decode(&record)
-
 	if err := msgpack.Unmarshal(buf, &record); err != nil {
 		return nil, err
 	}
