@@ -11,7 +11,7 @@ import (
 	"github.com/antonybholmes/go-scrna/dat"
 	"github.com/antonybholmes/go-sys"
 	"github.com/antonybholmes/go-sys/db"
-	"github.com/antonybholmes/go-sys/log"
+	"github.com/antonybholmes/go-sys/env"
 	"github.com/antonybholmes/go-sys/query"
 	"github.com/antonybholmes/go-web/auth/sqlite"
 	webquery "github.com/antonybholmes/go-web/query"
@@ -293,7 +293,7 @@ func Datasets(assembly string,
 	datasetRows, err := instance.db.Query(query, namedArgs...)
 
 	if err != nil {
-		log.Debug().Msgf("%s", err)
+		env.Debug().Msgf("%s", err)
 		return nil, err
 	}
 
@@ -339,7 +339,7 @@ func SearchGenes(datasetId string,
 	}
 
 	where, err := query.SqlBoolQuery(q, func(placeholderIndex int, value string, addParens bool) string {
-		log.Debug().Msgf("search gene q: %s %s", q, value)
+		env.Debug().Msgf("search gene q: %s %s", q, value)
 		return query.AddParens("g.gene_id = '"+value+"' OR g.gene_symbol LIKE '"+value+"'", addParens)
 	})
 

@@ -5,7 +5,7 @@ import (
 	"strconv"
 
 	"github.com/antonybholmes/go-scrna/db"
-	"github.com/antonybholmes/go-sys/log"
+	"github.com/antonybholmes/go-sys/env"
 	"github.com/antonybholmes/go-sys/query"
 	"github.com/antonybholmes/go-users"
 	"github.com/antonybholmes/go-users/middleware"
@@ -123,7 +123,7 @@ func ScrnaGexRoute(c *gin.Context) {
 			return
 		}
 
-		log.Debug().Msgf("getting gex for dataset %s genes=%v", datasetId, params.Genes)
+		env.Debug().Msgf("getting gex for dataset %s genes=%v", datasetId, params.Genes)
 
 		// default to rna-seq
 		ret, err := db.Gex(datasetId, params.Genes, isAdmin, user.Permissions)
