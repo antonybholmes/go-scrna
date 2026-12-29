@@ -283,7 +283,7 @@ func Datasets(assembly string,
 
 	namedArgs := []any{sql.Named("assembly", strings.ToLower(assembly))}
 
-	query, err := sqlite.MakePermissionsSql(DatasetsSql, isAdmin, permissions, &namedArgs)
+	query, err := sqlite.MakePermissionsSql(DatasetsSql, permissions, isAdmin, &namedArgs)
 	if err != nil {
 		return nil, err
 	}
@@ -333,7 +333,7 @@ func SearchGenes(datasetId string,
 		//sql.Named("q", fmt.Sprintf("%%%s%%", q)),
 		sql.Named("limit", limit)}
 
-	stmt, err := sqlite.MakePermissionsSql(SearchGenesSql, isAdmin, permissions, &namedArgs)
+	stmt, err := sqlite.MakePermissionsSql(SearchGenesSql, permissions, isAdmin, &namedArgs)
 	if err != nil {
 		return nil, err
 	}
@@ -388,7 +388,7 @@ func GetGenes(datasetId string,
 
 	namedArgs := []any{sql.Named("id", datasetId)}
 
-	query, err := sqlite.MakePermissionsSql(FindGenesSql, isAdmin, permissions, &namedArgs)
+	query, err := sqlite.MakePermissionsSql(FindGenesSql, permissions, isAdmin, &namedArgs)
 	if err != nil {
 		return nil, err
 	}
@@ -483,7 +483,7 @@ func Metadata(datasetId string,
 
 	namedArgs := []any{sql.Named("id", datasetId)}
 
-	query, err := sqlite.MakePermissionsSql(ClustersSql, isAdmin, permissions, &namedArgs)
+	query, err := sqlite.MakePermissionsSql(ClustersSql, permissions, isAdmin, &namedArgs)
 	if err != nil {
 		return nil, err
 	}
@@ -574,7 +574,7 @@ func Genes(datasetId string, isAdmin bool, permissions []string) ([]*scrna.Gene,
 
 	namedArgs := []any{sql.Named("id", datasetId)}
 
-	query, err := sqlite.MakePermissionsSql(GenesSql, isAdmin, permissions, &namedArgs)
+	query, err := sqlite.MakePermissionsSql(GenesSql, permissions, isAdmin, &namedArgs)
 	if err != nil {
 		return nil, err
 	}
