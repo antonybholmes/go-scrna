@@ -13,6 +13,7 @@ import (
 	"github.com/antonybholmes/go-sys/db"
 	"github.com/antonybholmes/go-sys/env"
 	"github.com/antonybholmes/go-sys/query"
+	"github.com/antonybholmes/go-users"
 	"github.com/antonybholmes/go-web/auth/sqlite"
 	webquery "github.com/antonybholmes/go-web/query"
 )
@@ -277,9 +278,9 @@ func Assemblies(genome string) ([]*db.Entity, error) {
 	return assemblies, nil
 }
 
-func Datasets(assembly string,
-	isAdmin bool,
-	permissions []string) ([]*scrna.Dataset, error) {
+func Datasets(assembly string, user *users.User) ([]*scrna.Dataset, error) {
+	isAdmin := users.UserIsAdmin(user.AccessControl)
+	permissions := users.UserPermissions(user.AccessControl)
 
 	namedArgs := []any{sql.Named("assembly", strings.ToLower(assembly))}
 
@@ -326,8 +327,10 @@ func Datasets(assembly string,
 func SearchGenes(datasetId string,
 	q string,
 	limit int,
-	isAdmin bool,
-	permissions []string) ([]*scrna.Gene, error) {
+	user *users.User) ([]*scrna.Gene, error) {
+
+	isAdmin := users.UserIsAdmin(user.AccessControl)
+	permissions := users.UserPermissions(user.AccessControl)
 
 	namedArgs := []any{sql.Named("id", datasetId),
 		//sql.Named("q", fmt.Sprintf("%%%s%%", q)),
@@ -383,8 +386,10 @@ func SearchGenes(datasetId string,
 
 func GetGenes(datasetId string,
 	geneIds []string,
-	isAdmin bool,
-	permissions []string) ([]*scrna.Gene, error) {
+	user *users.User) ([]*scrna.Gene, error) {
+
+	isAdmin := users.UserIsAdmin(user.AccessControl)
+	permissions := users.UserPermissions(user.AccessControl)
 
 	namedArgs := []any{sql.Named("id", datasetId)}
 
@@ -434,10 +439,8 @@ func GetGenes(datasetId string,
 
 func Gex(datasetId string,
 	geneIds []string,
-	isAdmin bool,
-	permissions []string) (*dat.GexResults, error) {
-
-	genes, err := GetGenes(datasetId, geneIds, isAdmin, permissions)
+	user *users.User) (*dat.GexResults, error) {
+	genes, err := GetGenes(datasetId, geneIds, user)
 
 	if err != nil {
 		return nil, err
@@ -478,8 +481,10 @@ func Gex(datasetId string,
 }
 
 func Metadata(datasetId string,
-	isAdmin bool,
-	permissions []string) (*scrna.DatasetMetadata, error) {
+	user *users.User) (*scrna.DatasetMetadata, error) {
+
+	isAdmin := users.UserIsAdmin(user.AccessControl)
+	permissions := users.UserPermissions(user.AccessControl)
 
 	namedArgs := []any{sql.Named("id", datasetId)}
 

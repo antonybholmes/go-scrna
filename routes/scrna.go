@@ -5,10 +5,8 @@ import (
 	"strconv"
 
 	"github.com/antonybholmes/go-scrna/db"
-	"github.com/antonybholmes/go-sys/env"
 	"github.com/antonybholmes/go-sys/query"
-	"github.com/antonybholmes/go-users"
-	"github.com/antonybholmes/go-users/middleware"
+	"github.com/antonybholmes/go-users/session"
 
 	"github.com/antonybholmes/go-web"
 	"github.com/gin-gonic/gin"
@@ -85,115 +83,123 @@ func ScrnaAssembliesRoute(c *gin.Context) {
 }
 
 func ScrnaDatasetsRoute(c *gin.Context) {
-	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, user *users.AuthUserJWTClaims, isAdmin bool) {
+	validator, err := session.NewValidator(c).LoadAuthUserFromToken().Ok()
+	if err != nil {
+		c.Error(err)
+		return
+	}
 
-		assembly := c.Param("assembly")
+	assembly := c.Param("assembly")
 
-		if assembly == "" {
-			c.Error(errors.New("missing assembly"))
-			return
-		}
+	if assembly == "" {
+		c.Error(errors.New("missing assembly"))
+		return
+	}
 
-		// Get the datasets the user has permission to view
-		datasets, err := db.Datasets(assembly, isAdmin, user.Permissions)
-		if err != nil {
-			c.Error(err)
-			return
-		}
+	// Get the datasets the user has permission to view
+	datasets, err := db.Datasets(assembly, validator.User)
+	if err != nil {
+		c.Error(err)
+		return
+	}
 
-		web.MakeDataResp(c, "", datasets)
-	})
+	web.MakeDataResp(c, "", datasets)
+
 }
 
 // Gets expression data from a given dataset
 func ScrnaGexRoute(c *gin.Context) {
-	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, user *users.AuthUserJWTClaims, isAdmin bool) {
+	validator, err := session.NewValidator(c).LoadAuthUserFromToken().Ok()
+	if err != nil {
+		c.Error(err)
+		return
+	}
 
-		datasetId := c.Param("dataset")
+	datasetId := c.Param("dataset")
 
-		if datasetId == "" {
-			c.Error(errors.New("missing id"))
-			return
-		}
+	if datasetId == "" {
+		c.Error(errors.New("missing id"))
+		return
+	}
 
-		params, err := parseParamsFromPost(c)
+	params, err := parseParamsFromPost(c)
+	if err != nil {
+		c.Error(err)
+		return
+	}
 
-		if err != nil {
-			c.Error(err)
-			return
-		}
+	// default to rna-seq
+	ret, err := db.Gex(datasetId, params.Genes, validator.User)
+	if err != nil {
+		c.Error(err)
+		return
+	}
 
-		env.Debug().Msgf("getting gex for dataset %s genes=%v", datasetId, params.Genes)
-
-		// default to rna-seq
-		ret, err := db.Gex(datasetId, params.Genes, isAdmin, user.Permissions)
-
-		if err != nil {
-			c.Error(err)
-			return
-		}
-
-		web.MakeDataResp(c, "", ret)
-	})
+	web.MakeDataResp(c, "", ret)
 }
 
 func ScrnaMetadataRoute(c *gin.Context) {
-	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, user *users.AuthUserJWTClaims, isAdmin bool) {
+	validator, err := session.NewValidator(c).LoadAuthUserFromToken().Ok()
+	if err != nil {
+		c.Error(err)
+		return
+	}
 
-		datasetId := c.Param("dataset")
+	datasetId := c.Param("dataset")
 
-		if datasetId == "" {
-			c.Error(errors.New("missing dataset id"))
-			return
-		}
+	if datasetId == "" {
+		c.Error(errors.New("missing dataset id"))
+		return
+	}
 
-		ret, err := db.Metadata(datasetId, isAdmin, user.Permissions)
+	ret, err := db.Metadata(datasetId, validator.User)
+	if err != nil {
+		c.Error(err)
+		return
+	}
 
-		if err != nil {
-			c.Error(err)
-			return
-		}
-
-		web.MakeDataResp(c, "", ret)
-	})
+	web.MakeDataResp(c, "", ret)
 }
 
 func ScrnaSearchGenesRoute(c *gin.Context) {
-	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, user *users.AuthUserJWTClaims, isAdmin bool) {
+	validator, err := session.NewValidator(c).LoadAuthUserFromToken().Ok()
+	if err != nil {
+		c.Error(err)
+		return
+	}
 
-		datasetId := c.Param("dataset")
+	datasetId := c.Param("dataset")
 
-		if datasetId == "" {
-			c.Error(errors.New("id missing"))
-			return
+	if datasetId == "" {
+		c.Error(errors.New("id missing"))
+		return
+	}
+
+	q := c.Query("q")
+
+	if q == "" {
+		c.Error(errors.New("query missing"))
+		return
+	}
+
+	limit := DefaultLimit
+
+	if c.Query("limit") != "" {
+		v, err := strconv.Atoi(c.Query("limit"))
+
+		if err == nil {
+			limit = v
 		}
+	}
 
-		q := c.Query("q")
+	safeQuery := query.SanitizeQuery(q)
 
-		if q == "" {
-			c.Error(errors.New("query missing"))
-			return
-		}
+	ret, err := db.SearchGenes(datasetId, safeQuery, limit, validator.User)
+	if err != nil {
+		c.Error(err)
+		return
+	}
 
-		limit := DefaultLimit
+	web.MakeDataResp(c, "", ret)
 
-		if c.Query("limit") != "" {
-			v, err := strconv.Atoi(c.Query("limit"))
-
-			if err == nil {
-				limit = v
-			}
-		}
-
-		safeQuery := query.SanitizeQuery(q)
-
-		ret, err := db.SearchGenes(datasetId, safeQuery, limit, isAdmin, user.Permissions)
-
-		if err != nil {
-			c.Error(err)
-			return
-		}
-
-		web.MakeDataResp(c, "", ret)
-	})
 }
