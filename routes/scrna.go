@@ -83,7 +83,7 @@ func ScrnaAssembliesRoute(c *gin.Context) {
 }
 
 func ScrnaDatasetsRoute(c *gin.Context) {
-	validator, err := session.NewValidator(c).LoadAuthUserFromToken().Ok()
+	validator, err := session.NewValidator(c).LoadAuthUser().Ok()
 	if err != nil {
 		c.Error(err)
 		return
@@ -109,7 +109,7 @@ func ScrnaDatasetsRoute(c *gin.Context) {
 
 // Gets expression data from a given dataset
 func ScrnaGexRoute(c *gin.Context) {
-	validator, err := session.NewValidator(c).LoadAuthUserFromToken().Ok()
+	validator, err := session.NewValidator(c).LoadAuthUser().Ok()
 	if err != nil {
 		c.Error(err)
 		return
@@ -139,7 +139,7 @@ func ScrnaGexRoute(c *gin.Context) {
 }
 
 func ScrnaMetadataRoute(c *gin.Context) {
-	validator, err := session.NewValidator(c).LoadAuthUserFromToken().Ok()
+	validator, err := session.NewValidator(c).LoadAuthUser().Ok()
 	if err != nil {
 		c.Error(err)
 		return
@@ -162,7 +162,7 @@ func ScrnaMetadataRoute(c *gin.Context) {
 }
 
 func ScrnaSearchGenesRoute(c *gin.Context) {
-	validator, err := session.NewValidator(c).LoadAuthUserFromToken().Ok()
+	validator, err := session.NewValidator(c).LoadAuthUser().Ok()
 	if err != nil {
 		c.Error(err)
 		return
